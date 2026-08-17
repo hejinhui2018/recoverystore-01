@@ -2,7 +2,6 @@
 
 ## 提交与分支
 
-- 含 Bug 源码与回归测试提交：`bf31139b6802fa509e36f8b9e4275511598a2cb8`
 - `main`：正式含 Bug 交付基线。
 - `gold_model_fix`：标准修复分支。
 - `test_model_fix`：模型修复分支。
@@ -10,10 +9,10 @@
 ## 复现命令
 
 ```sh
-go test . -run '^TestRecovery(ReadMissingMetadataDoesNotCreateFiles|KeepsLockAfterOpenFailure)$' -count=1 -v
+go test . -run '^TestRecoveryReadMissingMetadataDoesNotCreateFiles$' -count=1 -v
 ```
 
-含 Bug 基线上两个测试都会失败：缺失的 `db.pmt`、`index.pmt` 和段元数据被读取时会留下空文件；索引打开失败后，恢复锁会被删除。
+含 Bug 基线上，读取不存在的 `db.pmt`、`index.pmt` 和段元数据会返回错误，但读取路径会先创建带文件头的空元数据文件。失败的只读操作不应改变恢复目录。
 
 ## 通过条件
 
