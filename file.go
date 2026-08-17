@@ -15,7 +15,21 @@ type file struct {
 }
 
 func openFile(fsyst fs.FileSystem, name string, truncate bool) (*file, error) {
-	flag := os.O_CREATE | os.O_RDWR
+	return openFileCreate(fsyst, name, truncate, true)
+}
+
+// openFileNoCreate opens an existing file for reading without creating it.
+// It does not write a header if the file is empty, ensuring read-only
+// operations never modify disk state.
+func openFileNoCreate(fsyst fs.FileSystem, name string) (*file, error) {
+	return openFileCreate(fsyst, name, false, false)
+}
+
+func openFileCreate(fsyst fs.FileSystem, name string, truncate, create bool) (*file, error) {
+	flag := os.O_RDWR
+	if create {
+		flag |= os.O_CREATE
+	}
 	if truncate {
 		flag |= os.O_TRUNC
 	}
@@ -37,9 +51,11 @@ func openFile(fsyst fs.FileSystem, name string, truncate bool) (*file, error) {
 	}
 	f.size = stat.Size()
 	if f.size == 0 {
-		// It's a new file - write header.
-		if err := f.writeHeader(); err != nil {
-			return nil, err
+		if create {
+			// It's a new file - write header.
+			if err := f.writeHeader(); err != nil {
+				return nil, err
+			}
 		}
 	} else {
 		if err := f.readHeader(); err != nil {

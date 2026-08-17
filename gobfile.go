@@ -7,7 +7,7 @@ import (
 )
 
 func readGobFile(fsys fs.FileSystem, name string, v interface{}) error {
-	f, err := openFile(fsys, name, false)
+	f, err := openFileNoCreate(fsys, name)
 	if err != nil {
 		return err
 	}
